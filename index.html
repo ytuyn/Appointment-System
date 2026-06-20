@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="rtl">
+<head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Appointment system</title>
+           
+</head>
+<body>
+                    <style>
+    body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 { text-align: center; color: #333; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        #response-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            display: none; /* مخفي بالبداية */
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h2>أحجز موعد جديد</h2>
+    <form id="appointmentForm">
+        
+        <input type="hidden" name="access_key" value="98cf939a-348d-4f8c-9649-bd6e6d1de605">
+
+        <div class="form-group">
+            <label for="name">الاسم الثلاثي:</label>
+            <input type="text" id="name" name="اسم_العميل" required placeholder="أدخل اسمك الكامل">
+        </div>
+
+        <div class="form-group">
+            <label for="email">البريد الإلكتروني للعميل:</label>
+            <input type="email" id="email" name="إيميل_العميل" required placeholder="name@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="date">تاريخ الموعد:</label>
+            <input type="date" id="date" name="تاريخ_الموعد" required>
+        </div>
+
+        <div class="form-group">
+            <label for="time">الوقت:</label>
+            <input type="time" id="time" name="الوقت" required>
+        </div>
+
+        <button type="submit" id="submitBtn">تأكيد الحجز</button>
+    </form>
+
+    <div id="response-message"></div>
+</div>
+
+<script>
+const form = document.getElementById('appointmentForm');
+const responseMessage = document.getElementById('response-message');
+const submitBtn = document.getElementById('submitBtn');
+
+//  monitoring send
+form.addEventListener('submit', function(e) {
+    e.preventDefault(); 
+    // updata
+    
+    const nameInput = document.getElementById('name').value.trim();
+    const emailInput = document.getElementById('email').value.trim();
+    const dateInput = document.getElementById('date').value;
+    const timeInput = document.getElementById('time').value;
+
+    if(nameInput === "" || emailInput === "" || dateInput === "" || timeInput === "")
+    {
+       responseMessage.className = "error";
+        responseMessage.innerText = "تنبيه: يرجى تعبئة جميع الحقول المطلوبة قبل إرسال الحجز!";
+        responseMessage.style.display = "block";
+        return;             
+    }
+
+    submitBtn.innerText = "جاري الإرسال...";
+    submitBtn.disabled = true;
+
+//  add data
+    const formData = new FormData(form);
+    const object = Object.fromEntries(formData);
+    const json = JSON.stringify(object);
+
+    // Send Data
+
+    // web3forms
+    fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: json
+    })
+    
+    .then(async (response) => {
+        let jsonResponse = await response.json();
+        if (response.status == 200) {
+        //   Send cexssfuly
+            responseMessage.className = "success";
+            responseMessage.innerText = "تم تسجيل حجزك بنجاح، ووصلت التفاصيل للإدارة!";
+            form.reset();
+        } else {
+            // Somthing Erorr
+            responseMessage.className = "error";
+            responseMessage.innerText = jsonResponse.message || "حدث خطأ غير متوقع.";
+        }
+    })
+    .catch(error => {
+        responseMessage.className = "error";
+        responseMessage.innerText = "عذراً، تعذر الاتصال بالسيرفر. تأكدي من الإنترنت.";
+    })
+    .then(function() {
+        // End practical
+        submitBtn.innerText = "تأكيد الحجز";
+        submitBtn.disabled = false;
+        responseMessage.style.display = "block"; 
+        // Show Data
+    });
+});
+</script>         
+</body>
+</html>
